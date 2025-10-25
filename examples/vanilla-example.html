@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanilla JS + Seasonal Effects</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .content {
+            line-height: 1.6;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Vanilla JS + Seasonal Effects</h1>
+        
+        <div class="controls">
+            <button id="snowBtn">Start Snow</button>
+            <button id="leavesBtn">Start Leaves</button>
+            <button id="stopBtn">Stop Effect</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="resumeBtn">Resume</button>
+        </div>
+
+        <div class="content">
+            <h2>Vanilla JavaScript Example</h2>
+            <p>This example shows how to use seasonal effects with plain JavaScript.</p>
+            <p>Perfect for simple websites or when you don't want to use a framework.</p>
+            
+            <h3>Code Example:</h3>
+            <pre style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 5px; overflow-x: auto;">
+// Import the library
+import { initSeasonalEffect } from 'seasonal-effects';
+
+// Create an effect
+const effect = initSeasonalEffect({
+  type: 'snow',
+  density: 'high',
+  size: 12,
+  speed: 1,
+  wind: 0.3
+});
+
+// Control the effect
+effect.pause();
+effect.resume();
+effect.destroy();
+            </pre>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initSeasonalEffect } from '../dist/seasonal-effects.es.js';
+        
+        let currentEffect = null;
+        
+        // Get DOM elements
+        const snowBtn = document.getElementById('snowBtn');
+        const leavesBtn = document.getElementById('leavesBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        
+        // Event listeners
+        snowBtn.addEventListener('click', () => {
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+        });
+        
+        leavesBtn.addEventListener('click', () => {
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#8b4513']
+            });
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+            }
+        });
+        
+        pauseBtn.addEventListener('click', () => {
+            if (currentEffect) currentEffect.pause();
+        });
+        
+        resumeBtn.addEventListener('click', () => {
+            if (currentEffect) currentEffect.resume();
+        });
+        
+        // Auto-start with snow effect
+        currentEffect = initSeasonalEffect({
+            type: 'snow',
+            density: 'high',
+            size: 12,
+            speed: 1,
+            wind: 0.3
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (currentEffect) {
+                currentEffect.destroy();
+            }
+        });
+    </script>
+</body>
+</html>

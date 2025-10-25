@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test - Seasonal Effects</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .debug {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .config-test {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+        .config-test input, .config-test select {
+            margin: 5px;
+            padding: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐛 Debug Test - Seasonal Effects</h1>
+        
+        <div>
+            <button onclick="testSnow()">Test Snow</button>
+            <button onclick="testLeaves()">Test Leaves</button>
+            <button onclick="stopEffect()">Stop</button>
+            <button onclick="clearDebug()">Clear Debug</button>
+        </div>
+
+        <div class="config-test">
+            <h3>Quick Config Test</h3>
+            <label>Size: <input type="number" id="testSize" value="20" min="5" max="50"></label>
+            <label>Speed: <input type="number" id="testSpeed" value="2" min="0.1" max="5" step="0.1"></label>
+            <label>Wind: <input type="number" id="testWind" value="1" min="0" max="3" step="0.1"></label>
+            <button onclick="testWithConfig()">Test with Config</button>
+        </div>
+
+        <div class="debug" id="debug">
+            <div>Debug console will appear here...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initSeasonalEffect } from './dist/seasonal-effects.es.js';
+        
+        let currentEffect = null;
+        const debugDiv = document.getElementById('debug');
+        
+        function log(message) {
+            const div = document.createElement('div');
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            debugDiv.appendChild(div);
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function clearDebug() {
+            debugDiv.innerHTML = '<div>Debug console cleared...</div>';
+        }
+
+        window.testSnow = function() {
+            log('❄️ Testing snow effect...');
+            if (currentEffect) currentEffect.destroy();
+            
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+            
+            log('✅ Snow effect created - particles should appear gradually');
+        };
+
+        window.testLeaves = function() {
+            log('🍂 Testing leaves effect...');
+            if (currentEffect) currentEffect.destroy();
+            
+            currentEffect = initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f']
+            });
+            
+            log('✅ Leaves effect created');
+        };
+
+        window.testWithConfig = function() {
+            const size = parseInt(document.getElementById('testSize').value);
+            const speed = parseFloat(document.getElementById('testSpeed').value);
+            const wind = parseFloat(document.getElementById('testWind').value);
+            
+            log(`🎛️ Testing with custom config: size=${size}, speed=${speed}, wind=${wind}`);
+            
+            if (currentEffect) currentEffect.destroy();
+            
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: size,
+                speed: speed,
+                wind: wind
+            });
+            
+            log('✅ Custom config applied');
+        };
+
+        window.stopEffect = function() {
+            log('⏹️ Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+                log('✅ Effect stopped');
+            }
+        };
+
+        window.clearDebug = clearDebug;
+
+        // Auto-start
+        log('🚀 Debug test loaded, ready to test!');
+        setTimeout(() => {
+            testSnow();
+        }, 1000);
+    </script>
+</body>
+</html>

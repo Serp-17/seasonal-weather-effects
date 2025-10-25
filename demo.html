@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seasonal Effects Demo</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: center;
+        }
+        .info {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .feature {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+        }
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        /* Configurator styles */
+        .configurator {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .configurator h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #fff;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .config-item label {
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+        }
+
+        .config-item select,
+        .config-item input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+
+        .config-item select:focus,
+        .config-item input[type="text"]:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .config-item input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .config-item input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .config-item input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .apply-btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .apply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .apply-btn:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❄️ Seasonal Effects Demo 🍂</h1>
+        
+        <div class="controls">
+            <button onclick="startSnow()">❄️ Start Snow</button>
+            <button onclick="startLeaves()">🍂 Start Leaves</button>
+            <button onclick="stopEffect()">⏹️ Stop</button>
+            <button onclick="pauseEffect()">⏸️ Pause</button>
+            <button onclick="resumeEffect()">▶️ Resume</button>
+        </div>
+
+        <div class="configurator">
+            <h3>🎛️ Configuration</h3>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label for="effectType">Effect Type:</label>
+                    <select id="effectType">
+                        <option value="snow">❄️ Snow</option>
+                        <option value="leaves">🍂 Leaves</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label for="density">Density:</label>
+                    <select id="density">
+                        <option value="low">Low (20 particles)</option>
+                        <option value="medium" selected>Medium (50 particles)</option>
+                        <option value="high">High (100 particles)</option>
+                    </select>
+                </div>
+                <div class="config-item">
+                    <label for="size">Size: <span id="sizeValue">12</span>px</label>
+                    <input type="range" id="size" min="6" max="30" value="12">
+                </div>
+                <div class="config-item">
+                    <label for="speed">Speed: <span id="speedValue">1.0</span>x</label>
+                    <input type="range" id="speed" min="0.1" max="3" step="0.1" value="1">
+                </div>
+                <div class="config-item">
+                    <label for="wind">Wind: <span id="windValue">0.3</span></label>
+                    <input type="range" id="wind" min="0" max="2" step="0.1" value="0.3">
+                </div>
+                <div class="config-item">
+                    <label for="colors">Colors:</label>
+                    <input type="text" id="colors" placeholder="e.g. #ff0000,#00ff00,#0000ff" value="">
+                </div>
+            </div>
+            <button onclick="applyConfig()" class="apply-btn">🚀 Apply Configuration</button>
+        </div>
+
+        <div class="status" id="status">
+            Loading seasonal effects...
+        </div>
+
+        <div class="info">
+            <h3>🎯 How to Test</h3>
+            <p>Click the buttons above to test different seasonal effects. You should see particles falling from the top of the screen. The effects are created using pure DOM elements and CSS animations.</p>
+        </div>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">❄️</div>
+                <h4>Snow Effect</h4>
+                <p>White particles with gentle glow and wind effects</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🍂</div>
+                <h4>Leaves Effect</h4>
+                <p>Colorful autumn leaves with rotation and swaying</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h4>Performance</h4>
+                <p>Optimized with will-change and efficient animations</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎛️</div>
+                <h4>Customizable</h4>
+                <p>Size, speed, density, colors, and wind effects</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Load the seasonal effects module
+        let initSeasonalEffect;
+        let currentEffect = null;
+        
+        async function loadModule() {
+            try {
+                const module = await import('./dist/seasonal-effects.es.js');
+                initSeasonalEffect = module.initSeasonalEffect;
+                document.getElementById('status').textContent = '✅ Seasonal Effects loaded successfully!';
+                console.log('✅ Module loaded successfully:', module);
+                
+                // Auto-start with snow effect
+                setTimeout(() => {
+                    console.log('🚀 Auto-starting snow effect...');
+                    startSnow();
+                }, 500);
+            } catch (error) {
+                document.getElementById('status').textContent = '❌ Failed to load module: ' + error.message;
+                console.error('❌ Failed to load module:', error);
+            }
+        }
+
+        window.startSnow = function() {
+            if (!initSeasonalEffect) {
+                alert('❌ Module not loaded yet!');
+                return;
+            }
+            console.log('❄️ Starting snow effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+            console.log('❄️ Snow effect started:', currentEffect);
+            document.getElementById('status').textContent = '❄️ Snow effect active - Watch the particles fall!';
+        };
+
+        window.startLeaves = function() {
+            if (!initSeasonalEffect) {
+                alert('❌ Module not loaded yet!');
+                return;
+            }
+            console.log('🍂 Starting leaves effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#8b4513']
+            });
+            console.log('🍂 Leaves effect started:', currentEffect);
+            document.getElementById('status').textContent = '🍂 Leaves effect active - Watch the colorful leaves fall!';
+        };
+
+        window.stopEffect = function() {
+            console.log('⏹️ Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+                document.getElementById('status').textContent = '⏹️ Effect stopped - No particles falling';
+            }
+        };
+
+        window.pauseEffect = function() {
+            console.log('⏸️ Pausing effect...');
+            if (currentEffect) {
+                currentEffect.pause();
+                document.getElementById('status').textContent = '⏸️ Effect paused - Particles frozen';
+            }
+        };
+
+        window.resumeEffect = function() {
+            console.log('▶️ Resuming effect...');
+            if (currentEffect) {
+                currentEffect.resume();
+                document.getElementById('status').textContent = '▶️ Effect resumed - Particles falling again';
+            }
+        };
+
+        // Configuration management
+        function updateSliderValues() {
+            document.getElementById('sizeValue').textContent = document.getElementById('size').value;
+            document.getElementById('speedValue').textContent = parseFloat(document.getElementById('speed').value).toFixed(1);
+            document.getElementById('windValue').textContent = parseFloat(document.getElementById('wind').value).toFixed(1);
+        }
+
+        function getConfig() {
+            const colors = document.getElementById('colors').value;
+            let colorArray = undefined; // Use undefined instead of null
+            
+            if (colors && colors.trim()) {
+                colorArray = colors.split(',').map(c => c.trim()).filter(c => c && c.match(/^#[0-9A-Fa-f]{6}$/));
+                if (colorArray.length === 0) {
+                    colorArray = undefined; // Invalid colors, use defaults
+                }
+            }
+            
+            const config = {
+                type: document.getElementById('effectType').value,
+                density: document.getElementById('density').value,
+                size: parseInt(document.getElementById('size').value),
+                speed: parseFloat(document.getElementById('speed').value),
+                wind: parseFloat(document.getElementById('wind').value)
+            };
+            
+            // Only add colors if we have valid ones
+            if (colorArray && colorArray.length > 0) {
+                config.colors = colorArray;
+            }
+            
+            return config;
+        }
+
+        window.applyConfig = function() {
+            if (!initSeasonalEffect) {
+                alert('❌ Module not loaded yet!');
+                return;
+            }
+            
+            const config = getConfig();
+            console.log('🎛️ Applying configuration:', config);
+            console.log('🎛️ Config details:', {
+                type: config.type,
+                density: config.density,
+                size: config.size,
+                speed: config.speed,
+                wind: config.wind,
+                colors: config.colors
+            });
+            
+            if (currentEffect) {
+                console.log('🗑️ Destroying current effect...');
+                currentEffect.destroy();
+            }
+            
+            console.log('🚀 Creating new effect with config:', config);
+            currentEffect = initSeasonalEffect(config);
+            
+            const effectName = config.type === 'snow' ? '❄️ Snow' : '🍂 Leaves';
+            document.getElementById('status').textContent = `${effectName} effect active with custom settings!`;
+            
+            console.log('✅ Configuration applied successfully!', currentEffect);
+        };
+
+        // Set up slider value updates
+        document.getElementById('size').addEventListener('input', updateSliderValues);
+        document.getElementById('speed').addEventListener('input', updateSliderValues);
+        document.getElementById('wind').addEventListener('input', updateSliderValues);
+        
+        // Set up select change events
+        document.getElementById('effectType').addEventListener('change', function() {
+            console.log('Effect type changed to:', this.value);
+        });
+        
+        document.getElementById('density').addEventListener('change', function() {
+            console.log('Density changed to:', this.value);
+        });
+
+        // Load the module when page loads
+        loadModule();
+    </script>
+</body>
+</html>

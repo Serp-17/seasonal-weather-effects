@@ -1,0 +1,44 @@
+{
+  "name": "seasonal-effects",
+  "version": "1.0.0",
+  "description": "DOM-animated seasonal effects (snow and falling leaves) for websites",
+  "main": "dist/seasonal-effects.umd.js",
+  "module": "dist/seasonal-effects.es.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "seasonal",
+    "effects",
+    "snow",
+    "leaves",
+    "animation",
+    "dom",
+    "css",
+    "vanilla",
+    "react",
+    "vue"
+  ],
+  "author": "Seasonal Effects",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vite": "^5.0.0",
+    "vite-plugin-dts": "^3.0.0"
+  },
+  "peerDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/seasonal-effects.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/seasonal-effects/issues"
+  },
+  "homepage": "https://github.com/your-username/seasonal-effects#readme"
+}

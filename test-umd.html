@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seasonal Effects UMD Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 5px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❄️ UMD Test 🍂</h1>
+        
+        <div>
+            <button onclick="startSnow()">Start Snow</button>
+            <button onclick="startLeaves()">Start Leaves</button>
+            <button onclick="stopEffect()">Stop</button>
+        </div>
+
+        <div class="status" id="status">
+            Loading UMD module...
+        </div>
+
+        <p>This page tests the UMD version of the module.</p>
+    </div>
+
+    <script src="./dist/seasonal-effects.umd.js"></script>
+    <script>
+        let currentEffect = null;
+
+        window.startSnow = function() {
+            console.log('Starting snow effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = window.SeasonalEffects.initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+            console.log('Snow effect started:', currentEffect);
+            document.getElementById('status').textContent = '❄️ Snow effect active';
+        };
+
+        window.startLeaves = function() {
+            console.log('Starting leaves effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = window.SeasonalEffects.initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#8b4513']
+            });
+            console.log('Leaves effect started:', currentEffect);
+            document.getElementById('status').textContent = '🍂 Leaves effect active';
+        };
+
+        window.stopEffect = function() {
+            console.log('Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+                document.getElementById('status').textContent = '⏹️ Effect stopped';
+            }
+        };
+
+        // Check if module loaded
+        if (window.SeasonalEffects && window.SeasonalEffects.initSeasonalEffect) {
+            document.getElementById('status').textContent = '✅ UMD module loaded successfully!';
+            console.log('✅ UMD module loaded:', window.SeasonalEffects);
+            
+            // Auto-start
+            setTimeout(() => {
+                startSnow();
+            }, 1000);
+        } else {
+            document.getElementById('status').textContent = '❌ Failed to load UMD module';
+            console.error('❌ UMD module not found');
+        }
+    </script>
+</body>
+</html>

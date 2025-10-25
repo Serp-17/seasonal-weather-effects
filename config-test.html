@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Config Test - Seasonal Effects</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .config-item {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .config-item label {
+            min-width: 100px;
+        }
+        .config-item input, .config-item select {
+            padding: 5px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        .debug {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎛️ Configuration Test</h1>
+        
+        <div class="test-section">
+            <h3>Quick Tests</h3>
+            <button onclick="testSmallSnow()">Small Snow (6px)</button>
+            <button onclick="testBigSnow()">Big Snow (24px)</button>
+            <button onclick="testSlowLeaves()">Slow Leaves (0.3x)</button>
+            <button onclick="testFastLeaves()">Fast Leaves (2.5x)</button>
+            <button onclick="testWindy()">Windy Effect (1.5 wind)</button>
+            <button onclick="stopEffect()">Stop</button>
+        </div>
+
+        <div class="test-section">
+            <h3>Manual Configuration</h3>
+            <div class="config-item">
+                <label>Type:</label>
+                <select id="manualType">
+                    <option value="snow">Snow</option>
+                    <option value="leaves">Leaves</option>
+                </select>
+            </div>
+            <div class="config-item">
+                <label>Size:</label>
+                <input type="number" id="manualSize" value="12" min="5" max="30">
+            </div>
+            <div class="config-item">
+                <label>Speed:</label>
+                <input type="number" id="manualSpeed" value="1" min="0.1" max="3" step="0.1">
+            </div>
+            <div class="config-item">
+                <label>Wind:</label>
+                <input type="number" id="manualWind" value="0.3" min="0" max="2" step="0.1">
+            </div>
+            <div class="config-item">
+                <label>Density:</label>
+                <select id="manualDensity">
+                    <option value="low">Low (20)</option>
+                    <option value="medium" selected>Medium (50)</option>
+                    <option value="high">High (100)</option>
+                </select>
+            </div>
+            <button onclick="applyManualConfig()">Apply Manual Config</button>
+        </div>
+
+        <div class="debug" id="debug">
+            <div>Configuration test ready...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initSeasonalEffect } from './dist/seasonal-effects.es.js';
+        
+        let currentEffect = null;
+        const debugDiv = document.getElementById('debug');
+        
+        function log(message) {
+            const div = document.createElement('div');
+            div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            debugDiv.appendChild(div);
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function createEffect(config) {
+            log(`Creating effect with config: ${JSON.stringify(config)}`);
+            if (currentEffect) {
+                log('Destroying previous effect...');
+                currentEffect.destroy();
+            }
+            currentEffect = initSeasonalEffect(config);
+            log('✅ Effect created successfully');
+        }
+
+        window.testSmallSnow = function() {
+            log('Testing small snow...');
+            createEffect({
+                type: 'snow',
+                density: 'high',
+                size: 6,
+                speed: 1,
+                wind: 0.2
+            });
+        };
+
+        window.testBigSnow = function() {
+            log('Testing big snow...');
+            createEffect({
+                type: 'snow',
+                density: 'medium',
+                size: 24,
+                speed: 0.8,
+                wind: 0.5
+            });
+        };
+
+        window.testSlowLeaves = function() {
+            log('Testing slow leaves...');
+            createEffect({
+                type: 'leaves',
+                density: 'low',
+                size: 16,
+                speed: 0.3,
+                wind: 0.1,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f']
+            });
+        };
+
+        window.testFastLeaves = function() {
+            log('Testing fast leaves...');
+            createEffect({
+                type: 'leaves',
+                density: 'high',
+                size: 12,
+                speed: 2.5,
+                wind: 1.0,
+                colors: ['#ff0000', '#00ff00', '#0000ff']
+            });
+        };
+
+        window.testWindy = function() {
+            log('Testing windy effect...');
+            createEffect({
+                type: 'snow',
+                density: 'medium',
+                size: 14,
+                speed: 1.2,
+                wind: 1.5
+            });
+        };
+
+        window.applyManualConfig = function() {
+            const config = {
+                type: document.getElementById('manualType').value,
+                size: parseInt(document.getElementById('manualSize').value),
+                speed: parseFloat(document.getElementById('manualSpeed').value),
+                wind: parseFloat(document.getElementById('manualWind').value),
+                density: document.getElementById('manualDensity').value
+            };
+            
+            log('Applying manual configuration...');
+            createEffect(config);
+        };
+
+        window.stopEffect = function() {
+            log('Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+                log('✅ Effect stopped');
+            }
+        };
+
+        // Auto-start
+        log('🚀 Configuration test loaded');
+        setTimeout(() => {
+            testSmallSnow();
+        }, 1000);
+    </script>
+</body>
+</html>

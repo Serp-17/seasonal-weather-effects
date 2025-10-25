@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Seasonal Effects Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❄️ Simple Seasonal Effects Test 🍂</h1>
+        
+        <div>
+            <button onclick="startSnow()">Start Snow</button>
+            <button onclick="startLeaves()">Start Leaves</button>
+            <button onclick="stopEffect()">Stop</button>
+        </div>
+
+        <p>Open browser console to see debug messages.</p>
+        <p>If you see particles falling, the effect is working!</p>
+    </div>
+
+    <script>
+        // Inline the seasonal effects code for testing
+        class SeasonalEffectManager {
+            constructor(options) {
+                this.particles = [];
+                this.animationId = null;
+                this.isPaused = false;
+                this.options = {
+                    density: 'medium',
+                    size: 12,
+                    speed: 1,
+                    colors: options.type === 'snow' ? ['#ffffff', '#f0f8ff', '#e6f3ff'] : ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#118ab2'],
+                    wind: 0,
+                    autoCleanup: true,
+                    ...options
+                };
+                
+                // Ensure colors is always an array
+                if (!this.options.colors || this.options.colors.length === 0) {
+                    this.options.colors = options.type === 'snow' ? ['#ffffff', '#f0f8ff', '#e6f3ff'] : ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#118ab2'];
+                }
+
+                this.injectStyles();
+                this.container = this.createContainer();
+                this.startAnimation();
+            }
+
+            injectStyles() {
+                if (document.getElementById('seasonal-styles')) return;
+                
+                const style = document.createElement('style');
+                style.id = 'seasonal-styles';
+                style.textContent = `
+                    .seasonal-snow-container, .seasonal-leaves-container {
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100vw;
+                        height: 100vh;
+                        pointer-events: none;
+                        z-index: 9999;
+                        overflow: hidden;
+                    }
+                    .seasonal-snow-particle, .seasonal-leaves-particle {
+                        position: absolute;
+                        will-change: transform;
+                        pointer-events: none;
+                    }
+                    .seasonal-snow-particle {
+                        border-radius: 50%;
+                        box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+
+            createContainer() {
+                const container = document.createElement('div');
+                container.className = this.options.type === 'snow' 
+                    ? 'seasonal-snow-container' 
+                    : 'seasonal-leaves-container';
+                document.body.appendChild(container);
+                return container;
+            }
+
+            createParticle() {
+                const particle = document.createElement('div');
+                const isLeaf = this.options.type === 'leaves';
+                
+                particle.className = isLeaf ? 'seasonal-leaves-particle' : 'seasonal-snow-particle';
+                particle.style.width = `${this.options.size}px`;
+                particle.style.height = `${this.options.size}px`;
+                
+                if (isLeaf) {
+                    particle.innerHTML = '🍂';
+                    const color = this.options.colors && this.options.colors.length > 0 
+                        ? this.options.colors[Math.floor(Math.random() * this.options.colors.length)]
+                        : '#ff6b35';
+                    particle.style.color = color;
+                } else {
+                    const color = this.options.colors && this.options.colors.length > 0 
+                        ? this.options.colors[Math.floor(Math.random() * this.options.colors.length)]
+                        : '#ffffff';
+                    particle.style.background = color;
+                }
+
+                const randomX = Math.random() * window.innerWidth;
+                const randomY = -10 - Math.random() * 20;
+                particle.style.left = `${randomX}px`;
+                particle.style.top = `${randomY}px`;
+
+                return particle;
+            }
+
+            startAnimation() {
+                let lastParticleTime = 0;
+                const particleInterval = 100; // Create new particle every 100ms
+                
+                const animate = () => {
+                    if (this.isPaused) {
+                        this.animationId = requestAnimationFrame(animate);
+                        return;
+                    }
+
+                    const now = Date.now();
+                    
+                    // Create new particles gradually
+                    const targetCount = this.options.density === 'low' ? 20 : this.options.density === 'high' ? 100 : 50;
+                    if (this.particles.length < targetCount && now - lastParticleTime > particleInterval) {
+                        const particle = this.createParticle();
+                        this.container.appendChild(particle);
+                        this.particles.push(particle);
+                        lastParticleTime = now;
+                    }
+
+                    // Animate particles
+                    for (let i = this.particles.length - 1; i >= 0; i--) {
+                        const particle = this.particles[i];
+                        const currentTop = parseFloat(particle.style.top) || 0;
+                        const currentLeft = parseFloat(particle.style.left) || 0;
+                        
+                        const speedVariation = 0.3 + Math.random() * 0.7;
+                        const newTop = currentTop + (this.options.speed * speedVariation);
+                        const windStrength = this.options.wind * 0.5;
+                        const windOffset = Math.sin(Date.now() * 0.0005 + i * 0.1) * windStrength;
+                        const newLeft = currentLeft + windOffset;
+
+                        particle.style.top = `${newTop}px`;
+                        particle.style.left = `${newLeft}px`;
+
+                        if (newTop > window.innerHeight + 50) {
+                            particle.remove();
+                            this.particles.splice(i, 1);
+                        }
+                    }
+
+                    this.animationId = requestAnimationFrame(animate);
+                };
+
+                this.animationId = requestAnimationFrame(animate);
+            }
+
+            destroy() {
+                if (this.animationId) {
+                    cancelAnimationFrame(this.animationId);
+                    this.animationId = null;
+                }
+                this.particles.forEach(particle => particle.remove());
+                this.particles = [];
+                if (this.container.parentNode) {
+                    this.container.parentNode.removeChild(this.container);
+                }
+            }
+
+            pause() {
+                this.isPaused = true;
+            }
+
+            resume() {
+                this.isPaused = false;
+            }
+        }
+
+        function initSeasonalEffect(options) {
+            return new SeasonalEffectManager(options);
+        }
+
+        let currentEffect = null;
+
+        window.startSnow = function() {
+            console.log('Starting snow effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+            console.log('Snow effect started!');
+        };
+
+        window.startLeaves = function() {
+            console.log('Starting leaves effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5
+            });
+            console.log('Leaves effect started!');
+        };
+
+        window.stopEffect = function() {
+            console.log('Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+            }
+        };
+
+        // Auto-start
+        console.log('Auto-starting snow effect...');
+        window.startSnow();
+    </script>
+</body>
+</html>

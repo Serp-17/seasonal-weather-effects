@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seasonal Effects Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .content {
+            line-height: 1.6;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>❄️ Seasonal Effects Test Page 🍂</h1>
+        
+        <div class="controls">
+            <button onclick="startSnow()">Start Snow</button>
+            <button onclick="startLeaves()">Start Leaves</button>
+            <button onclick="stopEffect()">Stop Effect</button>
+            <button onclick="pauseEffect()">Pause</button>
+            <button onclick="resumeEffect()">Resume</button>
+        </div>
+
+        <div class="content">
+            <h2>Welcome to Seasonal Effects!</h2>
+            <p>This page demonstrates the seasonal effects package. Click the buttons above to test different effects:</p>
+            <ul>
+                <li><strong>Snow Effect:</strong> White particles falling from the sky</li>
+                <li><strong>Leaves Effect:</strong> Colorful autumn leaves with rotation</li>
+                <li><strong>Controls:</strong> Start, stop, pause, and resume effects</li>
+            </ul>
+            <p>The effects are created using pure DOM elements and CSS animations, so they don't interfere with your page interactions.</p>
+            
+            <h3>Features Tested:</h3>
+            <ul>
+                <li>✅ DOM-based animations (no canvas)</li>
+                <li>✅ Non-intrusive (pointer-events: none)</li>
+                <li>✅ Fixed positioning (z-index: 9999)</li>
+                <li>✅ Customizable size, speed, and density</li>
+                <li>✅ Wind effects</li>
+                <li>✅ Auto cleanup</li>
+                <li>✅ Performance optimized</li>
+            </ul>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initSeasonalEffect } from './dist/seasonal-effects.es.js';
+        
+        let currentEffect = null;
+        
+        console.log('Seasonal Effects loaded successfully!');
+        
+        window.startSnow = function() {
+            console.log('Starting snow effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'snow',
+                density: 'high',
+                size: 12,
+                speed: 1,
+                wind: 0.3
+            });
+            console.log('Snow effect started:', currentEffect);
+        };
+        
+        window.startLeaves = function() {
+            console.log('Starting leaves effect...');
+            if (currentEffect) currentEffect.destroy();
+            currentEffect = initSeasonalEffect({
+                type: 'leaves',
+                density: 'medium',
+                size: 16,
+                speed: 0.8,
+                wind: 0.5,
+                colors: ['#ff6b35', '#f7931e', '#ffd23f', '#06ffa5', '#8b4513']
+            });
+            console.log('Leaves effect started:', currentEffect);
+        };
+        
+        window.stopEffect = function() {
+            console.log('Stopping effect...');
+            if (currentEffect) {
+                currentEffect.destroy();
+                currentEffect = null;
+            }
+        };
+        
+        window.pauseEffect = function() {
+            console.log('Pausing effect...');
+            if (currentEffect) currentEffect.pause();
+        };
+        
+        window.resumeEffect = function() {
+            console.log('Resuming effect...');
+            if (currentEffect) currentEffect.resume();
+        };
+        
+        // Auto-start with snow effect
+        console.log('Auto-starting snow effect...');
+        window.startSnow();
+    </script>
+</body>
+</html>
